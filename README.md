@@ -1,0 +1,2 @@
+# Brain-Tumor-Detection-and-Classification-from-MRI-Scans-Using-CNN
+A Deep Learning project focused on detecting and classifying brain tumors from MRI scans using Convolutional Neural Networks (CNNs). The model analyzes MRI images to identify the presence of brain tumors and classify them into different categories, demonstrating the application of computer vision and deep learning in medical image analysis
