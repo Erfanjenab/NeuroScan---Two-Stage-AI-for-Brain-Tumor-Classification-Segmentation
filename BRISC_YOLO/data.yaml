@@ -1,0 +1,8 @@
+path: /home/erfanjenab/Code/projects/Brain-Tumor-MRI_Classification-CNN/Brain-Tumor-Detection-and-Classification-from-MRI-Scans-Using-CNN/BRISC_YOLO
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: glioma
+  1: meningioma
+  2: pituitary

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f9fc">
+  <title>NeuroScan | MRI Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="NeuroScan home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4.5c-5.8 0-10.5 4.7-10.5 10.5S10.2 27.5 16 27.5 26.5 20.8 26.5 15 21.8 4.5 16 4.5Z"/><path d="M16 8v16M8 16h16M10.3 10.3l11.4 11.4m0-11.4L10.3 21.7"/></svg>
+        </span>
+        <span>Neuro<span>Scan</span></span>
+      </a>
+      <div class="topbar-note"><span class="status-dot"></span> AI-assisted MRI screening</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-line"></span> INTELLIGENT MRI ANALYSIS</div>
+        <h1>See beyond the scan.</h1>
+        <p class="hero-copy">Upload a brain MRI image to run an AI-assisted classification and tumor-region segmentation workflow.</p>
+      </section>
+
+      <section class="workspace">
+        <div class="section-heading">
+          <div>
+            <span class="step-label">STEP 01</span>
+            <h2>Upload MRI scan</h2>
+          </div>
+          <span class="format-pill">PNG · JPG · WEBP · BMP</span>
+        </div>
+
+        <div class="upload-card" id="dropZone" tabindex="0" role="button" aria-label="Choose or drop an MRI image">
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+          <div class="upload-content" id="uploadPrompt">
+            <div class="upload-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+            </div>
+            <h3>Drop your MRI image here</h3>
+            <p>or <span>browse files</span> from your device</p>
+            <small>Maximum file size: 12 MB</small>
+          </div>
+          <div class="preview-wrap hidden" id="previewWrap">
+            <img id="previewImage" alt="Selected MRI preview">
+            <div class="preview-meta">
+              <div><strong id="fileName">MRI image</strong><span id="fileSize"></span></div>
+              <button class="remove-file" id="removeFile" type="button" aria-label="Remove selected image">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="upload-actions">
+          <p class="privacy-note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 4 5v4.7c0 3.8 2.5 6.4 6 7.8 3.5-1.4 6-4 6-7.8V5l-6-2.5Z"/><path d="m7.5 9.8 1.7 1.7 3.5-3.6"/></svg> Your image is processed by the models on this server.</p>
+          <button class="predict-button" id="predictButton" type="button" disabled>
+            <span class="button-label">Analyze MRI</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <div class="loading-panel hidden" id="loadingPanel">
+          <div class="loader"></div>
+          <div><strong>Analyzing MRI scan</strong><span>Running classification and, when indicated, segmentation…</span></div>
+        </div>
+        <div class="error-message hidden" id="errorMessage" role="alert"></div>
+      </section>
+
+      <section class="results-section hidden" id="resultsSection">
+        <div class="section-heading result-heading">
+          <div><span class="step-label">STEP 02</span><h2>Analysis results</h2></div>
+          <span class="complete-pill"><span></span> Analysis complete</span>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-main">
+            <div class="result-symbol" id="resultSymbol">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 7v5c0 4.3-3.2 7.3-8 9-4.8-1.7-8-4.7-8-9V7l8-3.5Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>
+            </div>
+            <div><span class="result-overline">CLASSIFICATION</span><h3 id="predictedClass">—</h3><p id="resultDescription">Predicted class from the classification model.</p></div>
+          </div>
+          <div class="confidence-block">
+            <div class="confidence-top"><span>Model confidence</span><strong id="confidenceValue">—</strong></div>
+            <div class="progress-track"><div class="progress-fill" id="confidenceBar"></div></div>
+          </div>
+        </div>
+
+        <div class="image-results" id="imageResults">
+          <article class="image-card">
+            <div class="image-card-heading"><div><span class="image-index">A</span><h3>Original MRI</h3></div><span class="image-tag">SOURCE IMAGE</span></div>
+            <div class="result-image-frame"><img id="originalResultImage" alt="Original MRI scan"></div>
+          </article>
+          <article class="image-card" id="segmentationCard">
+            <div class="image-card-heading"><div><span class="image-index">B</span><h3>Segmentation overlay</h3></div><span class="image-tag cyan-tag">CYAN MASK</span></div>
+            <div class="result-image-frame"><img id="segmentationImage" alt="MRI with cyan segmentation masks"></div>
+            <div class="mask-legend"><span></span> Tumor region</div>
+          </article>
+        </div>
+
+        <div class="no-segmentation hidden" id="noSegmentation">
+          <div class="no-seg-icon">✓</div>
+          <div><strong>Segmentation not required</strong><p>The classifier predicted <b>no tumor</b>. The segmentation model was not run.</p></div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card"><span>CLASSIFICATION TIME</span><strong id="classificationTime">—</strong></div>
+          <div class="metric-card" id="segmentationMetric"><span>SEGMENTATION TIME</span><strong id="segmentationTime">—</strong></div>
+          <div class="metric-card"><span>TOTAL PROCESSING</span><strong id="totalTime">—</strong></div>
+        </div>
+
+        <div class="result-footer">
+          <p><span>ⓘ</span> This tool is for research and educational purposes only. It is not a medical diagnosis and should not replace review by a qualified radiologist.</p>
+          <button class="reset-button" id="resetButton" type="button"><span>↻</span> Analyze another scan</button>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>NeuroScan</span><span>AI-powered research prototype</span></footer>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
