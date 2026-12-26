@@ -108,26 +108,46 @@ Each model has a dedicated responsibility, allowing the system to separate image
 
 <div align="center">
 
-```mermaid
-flowchart TD
-    A["📤 Upload Brain MRI Image"] --> B["Flask Backend"]
-    B --> C["Image Validation & Loading"]
-    C --> D["EfficientNetV2-B3 Classification"]
-    D --> E{"Classification Result"}
-
-    E -->|"No Tumor"| F["No Tumor Result"]
-    E -->|"Glioma"| G["YOLO26n-seg"]
-    E -->|"Meningioma"| G
-    E -->|"Pituitary"| G
-
-    G --> H["Instance Segmentation"]
-    H --> I["Tumor Mask Generation"]
-    I --> J["Mask Overlay on Original MRI"]
-
-    F --> K["Final Prediction"]
-    J --> K
-
-    K --> L["Web Interface"]
+```
+                         USER
+                           |
+                           v
+                  Upload MRI Image
+                           |
+                           v
+                    FLASK BACKEND
+                           |
+                           v
+              Image Validation & Loading
+                           |
+                           v
+             EfficientNetV2-B3 (ONNX)
+                           |
+                           v
+                 Classification Result
+                           |
+                  +--------+--------+
+                  |                 |
+                  v                 v
+               No Tumor           Tumor
+                  |                 |
+                  v                 v
+              Final Result     YOLO26n-seg
+                                    |
+                                    v
+                           Instance Segmentation
+                                    |
+                                    v
+                           Generate Tumor Mask
+                                    |
+                                    v
+                           Mask Overlay Generation
+                                    |
+                                    v
+                               Final Result
+                                    |
+                                    v
+                             Web Interface
 ```
 
 </div>
